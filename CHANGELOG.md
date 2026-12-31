@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased]
+
+### Fixed
+- `/alert/<id>` answered 200 for every id, including ids that do not exist and text such as `abc`, so search engines saw empty pages. It now answers 404 for those, and the page title and description come from the alert. If the backend cannot be reached, the page still loads in the browser as before.
+
 ## [1.1.0] - 2026-10-13
 
 ### Changed
