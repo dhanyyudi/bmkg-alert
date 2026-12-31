@@ -1,11 +1,40 @@
 ---
 import Layout from '@/layouts/Layout.astro';
 import { AlertDetail } from '@/components/AlertDetail';
+import { lookupAlert, parseAlertId } from '@/lib/backend';
 
-const { id } = Astro.params;
-const alertId = parseInt(id ?? '0', 10);
+// Crawlers read the status code, not the text that the browser loads later.
+// An unknown or malformed id must therefore answer 404 here on the server.
+const alertId = parseAlertId(Astro.params.id);
+const lookup = alertId === null ? { kind: 'missing' as const } : await lookupAlert(alertId);
+
+if (lookup.kind === 'missing') {
+    Astro.response.status = 404;
+}
+
+const found = lookup.kind === 'found' ? lookup.alert : null;
+const title = found
+    ? `${found.event ?? 'Peringatan cuaca'} #${alertId}`
+    : lookup.kind === 'missing'
+        ? 'Peringatan tidak ditemukan'
+        : `Peringatan #${alertId}`;
+const description = found?.headline ?? undefined;
 ---
 
-<Layout title={`Peringatan #${alertId}`}>
-    <AlertDetail alertId={alertId} client:only="react" />
+<Layout title={title} description={description}>
+    {lookup.kind === 'missing' ? (
+        <div class="py-16 text-center space-y-3">
+            <p class="text-xl font-bold">Peringatan tidak ditemukan</p>
+            <p class="text-muted-foreground">
+                {alertId === null
+                    ? 'Alamat ini bukan nomor peringatan yang valid.'
+                    : `Tidak ada peringatan dengan nomor #${alertId} di riwayat.`}
+            </p>
+            <a href="/history" class="inline-flex items-center gap-1.5 text-sm text-blue-600 dark:text-blue-400 hover:underline rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                Kembali ke Riwayat
+            </a>
+        </div>
+    ) : (
+        <AlertDetail alertId={alertId!} client:only="react" />
+    )}
 </Layout>

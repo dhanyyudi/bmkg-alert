@@ -1,4 +1,5 @@
 import type { MiddlewareHandler } from 'astro';
+import { API_BACKEND } from '@/lib/backend';
 
 /**
  * Proxy /api requests to the backend service.
@@ -7,8 +8,6 @@ import type { MiddlewareHandler } from 'astro';
  * In production Docker, this middleware forwards /api/* to the backend container
  * so the browser only talks to one origin.
  */
-
-const API_BACKEND = import.meta.env.API_URL || process.env.API_URL || 'http://localhost:8000';
 
 const BACKEND_PATHS = ['/api/', '/docs', '/openapi.json'];
 
